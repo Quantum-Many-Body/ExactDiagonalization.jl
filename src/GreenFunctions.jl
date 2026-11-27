@@ -53,6 +53,13 @@ The default is `1` (serial); [`BandLanczosMethod`](@ref) and [`ThermalSeedBandLa
 @inline ntasks(::GreenFunctionMethod) = 1
 
 """
+    contenttofingerprint(method::GreenFunctionMethod)
+
+Return the `GreenFunctionMethod` itself as its structural content entering the fingerprint (value semantics).
+"""
+@inline contenttofingerprint(method::GreenFunctionMethod) = method
+
+"""
     GreenFunction{T<:Number, V<:Real} <: Function
 
 Green function expressed as a sum of simple poles,
@@ -301,7 +308,7 @@ end
 @inline str(method::BandLanczosMethod) = "Lanczos, maxdim=$(method.maxdim)"
 @inline ntasks(method::BandLanczosMethod) = method.ntasks
 # `ntasks` affects only the task scheduling of the construction, not the results, so it must not enter the fingerprint.
-@inline contenttoconfig(method::BandLanczosMethod) = (method.tol, method.tolᵣ, method.keepvecs, method.maxdim, method.orthᵣ, method.orthₒ)
+@inline contenttofingerprint(method::BandLanczosMethod) = (method.tol, method.tolᵣ, method.keepvecs, method.maxdim, method.orthᵣ, method.orthₒ)
 
 """
     BandLanczosMethod(
@@ -627,7 +634,7 @@ end
 @inline str(method::ThermalSeedBandLanczosMethod; ndecimal::Integer=14) = "thermal Lanczos, β=$(str(method.β; ndecimal=ndecimal)), cutoff=$(str(method.cutoff; ndecimal=ndecimal)), R=$(method.nrandom)"
 @inline ntasks(method::ThermalSeedBandLanczosMethod) = method.ntasks
 # For `ThermalSeedBandLanczosMethod`, the `samples` field is lazily filled at Green function construction, so it must not enter the fingerprint (a save would hash the filled one while a load would hash the empty one); neither must `ntasks`, which affects only the task scheduling, not the results.
-@inline contenttoconfig(method::ThermalSeedBandLanczosMethod) = (
+@inline contenttofingerprint(method::ThermalSeedBandLanczosMethod) = (
     method.β, method.cutoff, method.nrandom, method.maxdim₁, method.maxdim₂, method.seed, method.tol, method.tolᵣ, method.orthᵣ, method.orthₒ
 )
 

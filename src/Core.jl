@@ -287,7 +287,7 @@ end
     return OperatorSum{E, idtype(E)}
 end
 @inline Base.valtype(::Type{R}, ::Type{M}) where {R<:EDMatrixization, M<:OperatorSet} = valtype(R, eltype(M))
-@inline contenttoconfig(matrixization::EDMatrixization) = (matrixization.table, [map(id, braket) for braket in matrixization.brakets])
+@inline contenttofingerprint(matrixization::EDMatrixization) = (matrixization.table, [map(id, braket) for braket in matrixization.brakets])
 
 """
     (matrixization::EDMatrixization)(m::Union{Operator, Operators}; cached::Bool=true, kwargs...) -> OperatorSum{<:EDMatrix}
@@ -361,7 +361,7 @@ end
     return ed
 end
 @inline Parameters(ed::ED) = Parameters(ed.system)
-@inline contenttoconfig(ed::ED) = (ed.lattice, contenttoconfig(ed.system), contenttoconfig(ed.matrixization))
+@inline contenttofingerprint(ed::ED) = (ed.lattice, contenttofingerprint(ed.system), contenttofingerprint(ed.matrixization))
 
 """
     kind(ed::Union{ED, Algorithm{<:ED}}) -> EDKind
